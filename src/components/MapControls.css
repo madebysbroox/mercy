@@ -1,0 +1,134 @@
+.map-controls {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.25rem;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 204px;
+  transition: opacity 0.25s ease;
+}
+
+.map-control-card {
+  background: rgba(14, 14, 22, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 0.62rem 0.78rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.legend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legend-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.58);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 0;
+}
+
+.legend-toggle:hover {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.legend-chevron {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.legend-reset {
+  margin-left: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.74);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.08rem 0.38rem;
+  cursor: pointer;
+}
+
+.legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  margin-top: 0.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 0.2rem 0.35rem;
+  margin: 0 -0.35rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+
+.legend-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.legend-item.active {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.legend-item.dimmed {
+  opacity: 0.4;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.15);
+}
+
+.legend-label {
+  line-height: 1.2;
+}
+
+@media (max-width: 1120px) {
+  .map-controls {
+    top: 5.1rem;
+    bottom: auto;
+    left: 1.5rem;
+    width: 176px;
+  }
+}
+
+@media (max-width: 768px) {
+  .map-controls {
+    display: none;
+  }
+}

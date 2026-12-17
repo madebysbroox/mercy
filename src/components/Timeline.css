@@ -23,6 +23,32 @@
   pointer-events: none;
 }
 
+.timeline.timeline-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(16px);
+}
+
+.timeline-tour-btn {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.timeline-tour-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.96);
+}
+
 .timeline-header {
   display: flex;
   justify-content: space-between;

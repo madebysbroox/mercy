@@ -6,6 +6,7 @@
   align-items: center;
   justify-content: center;
   background: radial-gradient(ellipse at center, #0d1117 0%, #0a0a12 100%);
+  overflow: hidden;
 }
 
 .globe-container {
@@ -27,10 +28,11 @@
   display: none;
 }
 
-/* Mapbox nav control overrides */
+/* Mapbox nav & attribution overrides */
 .mapboxgl-ctrl-group {
-  background: rgba(14, 14, 22, 0.7) !important;
+  background: rgba(14, 14, 22, 0.74) !important;
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 8px !important;
 }
@@ -44,7 +46,27 @@
 }
 
 .mapboxgl-ctrl-group button span {
-  filter: invert(1) brightness(0.6);
+  filter: invert(1) brightness(0.65);
+}
+
+.mapboxgl-ctrl-attrib {
+  background: rgba(14, 14, 22, 0.65) !important;
+  color: rgba(255, 255, 255, 0.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 10px !important;
+}
+
+.mapboxgl-ctrl-attrib a {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.mapboxgl-ctrl-attrib-button {
+  background-color: rgba(14, 14, 22, 0.75) !important;
+  filter: invert(0.8);
+}
+
+.mapboxgl-ctrl-logo {
+  opacity: 0.4;
 }
 
 .header {
@@ -54,28 +76,28 @@
   right: 0;
   z-index: 10;
   text-align: center;
-  padding: 2.5rem 1rem 1rem;
+  padding: 2rem 1rem 0.9rem;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(10, 10, 18, 0.8) 0%, transparent 100%);
+  background: linear-gradient(to bottom, rgba(10, 10, 18, 0.85) 0%, transparent 100%);
 }
 
 .title {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 2.8rem;
+  font-size: 2.7rem;
   font-weight: 300;
   letter-spacing: 0.35em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
   margin: 0;
 }
 
 .subtitle {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 300;
-  letter-spacing: 0.2em;
-  color: rgba(255, 255, 255, 0.35);
-  margin-top: 0.4rem;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.52);
+  margin-top: 0.35rem;
 }
 
 .footer {
@@ -85,25 +107,96 @@
   right: 0;
   z-index: 10;
   text-align: center;
-  padding: 1rem 1rem 2rem;
+  padding: 1rem 1rem 1.75rem;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(10, 10, 18, 0.6) 0%, transparent 100%);
+  background: linear-gradient(to top, rgba(10, 10, 18, 0.72) 0%, transparent 100%);
+}
+
+.footer-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .hint {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 300;
-  letter-spacing: 0.15em;
-  color: rgba(255, 255, 255, 0.2);
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.42);
 }
 
-@media (max-width: 600px) {
+.tour-start-btn {
+  pointer-events: auto;
+  background: rgba(18, 18, 30, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 0.32rem 0.9rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tour-start-btn:hover {
+  background: rgba(28, 28, 44, 0.94);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.map-fallback {
+  position: relative;
+  z-index: 12;
+  max-width: 360px;
+  padding: 1.5rem 1.75rem;
+  text-align: center;
+  background: rgba(14, 14, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.map-fallback-title {
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+
+.map-fallback-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0.9rem 1rem 0.45rem;
+  }
+
   .title {
-    font-size: 2rem;
+    font-size: 1.75rem;
     letter-spacing: 0.25em;
   }
 
   .subtitle {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    margin-top: 0.2rem;
+  }
+
+  .footer {
+    padding: 0.75rem 1rem 1.1rem;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .hint {
+    font-size: 0.72rem;
   }
 }

@@ -1,71 +1,126 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
-import { locations, arcs } from '../data/jesusLocations'
-import { apparitions, marianArcs } from '../data/marianApparitions'
-import { massParts, massArcs } from '../data/massData'
-import { spreadEvents, spreadArcs } from '../data/spreadData'
+import { locations } from '../data/jesusLocations'
+import { apparitions } from '../data/marianApparitions'
+import { massParts } from '../data/massData'
+import { spreadEvents } from '../data/spreadData'
 import './Search.css'
 
-function Search({ 
-  pointsData, 
-  activeLayer, 
-  onLocationSelect, 
-  onLayerChange,
-  transitioning 
-}) {
+const ALL_LAYERS_DATA = {
+  jesus: locations,
+  marian: apparitions,
+  mass: massParts,
+  spread: spreadEvents,
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7.5" />
+      <line x1="20.5" y1="20.5" x2="16.4" y2="16.4" />
+    </svg>
+  )
+}
+
+function getSubtitle(point, layer) {
+  switch (layer) {
+    case 'marian':
+      return `${point.location} · ${point.yearDisplay || point.year}`
+    case 'mass':
+      return `${point.sectionLabel} · ${point.origin}`
+    case 'spread':
+      return `${point.location} · ${point.yearDisplay || point.year}`
+    default:
+      return point.site || point.period || ''
+  }
+}
+
+function getLayerName(layer) {
+  const names = {
+    jesus: 'journeys of Jesus',
+    marian: 'Marian apparitions',
+    mass: 'Mass origins',
+    spread: 'Christian history',
+  }
+  return names[layer] || 'locations'
+}
+
+function scoreMatch(text, searchTerm) {
+  if (!text) return 0
+  const lowerText = text.toLowerCase()
+
+  if (lowerText === searchTerm) return 100
+  if (lowerText.startsWith(searchTerm)) return 90
+  if (lowerText.includes(` ${searchTerm}`)) return 80
+  if (lowerText.includes(searchTerm)) return 60
+
+  const words = searchTerm.split(/\s+/).filter(Boolean)
+  const matches = words.filter((word) => lowerText.includes(word))
+  if (matches.length > 0) return 40 * (matches.length / words.length)
+
+  return 0
+}
+
+function highlightMatch(text, query) {
+  if (!query || !text) return text
+
+  const searchTerm = query.toLowerCase().trim()
+  const lowerText = text.toLowerCase()
+  const index = lowerText.indexOf(searchTerm)
+
+  if (index === -1) return text
+
+  const before = text.slice(0, index)
+  const match = text.slice(index, index + searchTerm.length)
+  const after = text.slice(index + searchTerm.length)
+
+  return (
+    <>
+      {before}
+      <mark className="search-highlight">{match}</mark>
+      {after}
+    </>
+  )
+}
+
+function Search({ activeLayer, onSelectResult }) {
   const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(-1)
   const inputRef = useRef(null)
   const resultsRef = useRef(null)
 
-  // Search across all layers and data types
   const searchResults = useMemo(() => {
-    if (!query.trim() || query.length < 2) return []
-
     const searchTerm = query.toLowerCase().trim()
+    if (searchTerm.length < 2) return []
+
     const results = []
 
-    // All layer data
-    const allLayersData = {
-      jesus: locations,
-      marian: apparitions,
-      mass: massParts,
-      spread: spreadEvents
-    }
-
-    // Search function that scores matches
-    const scoreMatch = (text, searchTerm) => {
-      if (!text) return 0
-      const lowerText = text.toLowerCase()
-      
-      if (lowerText === searchTerm) return 100 // Exact match
-      if (lowerText.startsWith(searchTerm)) return 90 // Starts with
-      if (lowerText.includes(` ${searchTerm}`)) return 80 // Word boundary
-      if (lowerText.includes(searchTerm)) return 60 // Contains
-      
-      // Fuzzy matching for typos
-      const words = searchTerm.split(' ')
-      const matches = words.filter(word => lowerText.includes(word))
-      if (matches.length > 0) return 40 * (matches.length / words.length)
-      
-      return 0
-    }
-
-    const searchLayer = (layerData, layerId) => {
-      layerData.forEach(point => {
+    Object.entries(ALL_LAYERS_DATA).forEach(([layerId, layerData]) => {
+      layerData.forEach((point) => {
         let score = 0
         let matchField = ''
-        
-        // Check different fields based on layer
+
         const searchFields = {
           name: point.name || '',
+          site: point.site || '',
           location: point.location || '',
           visionary: point.visionary || '',
+          keyFigure: point.keyFigure || '',
           title: point.title || '',
-          category: point.category || '',
-          section: point.section || '',
+          period: point.period || '',
           sectionLabel: point.sectionLabel || '',
-          origin: point.origin || ''
+          origin: point.origin || '',
+          scripture: point.scripture || '',
         }
 
         Object.entries(searchFields).forEach(([field, value]) => {
@@ -76,10 +131,10 @@ function Search({
           }
         })
 
-        if (score > 30) { // Minimum relevance threshold
+        if (score > 30) {
           const isCurrentLayer = layerId === activeLayer
-          const finalScore = isCurrentLayer ? score : score * 0.8 // Slight boost for current layer
-          
+          const finalScore = isCurrentLayer ? score : score * 0.8
+
           results.push({
             ...point,
             score: finalScore,
@@ -88,49 +143,34 @@ function Search({
             displayText: point.name || point.title || 'Unknown',
             subtitle: getSubtitle(point, layerId),
             isCurrentLayer,
-            needsLayerSwitch: !isCurrentLayer
+            needsLayerSwitch: !isCurrentLayer,
           })
         }
       })
-    }
-
-    // Search all layers
-    Object.entries(allLayersData).forEach(([layerId, layerData]) => {
-      searchLayer(layerData, layerId)
     })
 
-    // Sort by relevance score, then by current layer preference
     return results
       .sort((a, b) => {
-        // First by score
         if (b.score !== a.score) return b.score - a.score
-        // Then by current layer preference
-        if (a.isCurrentLayer !== b.isCurrentLayer) {
-          return a.isCurrentLayer ? -1 : 1
-        }
-        // Finally alphabetically
+        if (a.isCurrentLayer !== b.isCurrentLayer) return a.isCurrentLayer ? -1 : 1
         return a.displayText.localeCompare(b.displayText)
       })
-      .slice(0, 10) // Limit results
+      .slice(0, 10)
   }, [query, activeLayer])
 
-  const getSubtitle = (point, layer) => {
-    switch (layer) {
-      case 'marian':
-        return `${point.location} • ${point.yearDisplay || point.year}`
-      case 'mass':
-        return `${point.sectionLabel} • ${point.origin}`
-      case 'spread':
-        return `${point.location} • ${point.yearDisplay || point.year}`
-      default:
-        return point.location || point.period || ''
-    }
+  const selectResult = (result) => {
+    onSelectResult(result)
+    setQuery('')
+    setIsOpen(false)
+    setSelectedIndex(-1)
+    inputRef.current?.blur()
   }
 
   const handleInputChange = (e) => {
-    setQuery(e.target.value)
+    const val = e.target.value
+    setQuery(val)
     setSelectedIndex(-1)
-    setIsOpen(e.target.value.length >= 2)
+    setIsOpen(val.trim().length >= 2)
   }
 
   const handleKeyDown = (e) => {
@@ -146,15 +186,11 @@ function Search({
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
-        setSelectedIndex(prev => 
-          prev < searchResults.length - 1 ? prev + 1 : 0
-        )
+        setSelectedIndex((prev) => (prev < searchResults.length - 1 ? prev + 1 : 0))
         break
       case 'ArrowUp':
         e.preventDefault()
-        setSelectedIndex(prev => 
-          prev > 0 ? prev - 1 : searchResults.length - 1
-        )
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : searchResults.length - 1))
         break
       case 'Enter':
         e.preventDefault()
@@ -172,54 +208,14 @@ function Search({
     }
   }
 
-  const selectResult = (result) => {
-    // Switch layer if needed
-    if (result.needsLayerSwitch) {
-      onLayerChange(result.layer)
-      // Delay location selection to allow layer change to complete
-      setTimeout(() => {
-        onLocationSelect(result)
-      }, 300)
-    } else {
-      onLocationSelect(result)
-    }
-    
-    setQuery(result.displayText)
-    setIsOpen(false)
-    setSelectedIndex(-1)
-    inputRef.current?.blur()
-  }
-
-  const handleInputFocus = () => {
-    if (query.length >= 2) {
-      setIsOpen(true)
-    }
-  }
-
-  const handleInputBlur = () => {
-    // Delay closing to allow clicks on results
-    setTimeout(() => setIsOpen(false), 150)
-  }
-
-  // Scroll selected item into view
   useEffect(() => {
     if (selectedIndex >= 0 && resultsRef.current) {
       const selectedElement = resultsRef.current.children[selectedIndex]
       if (selectedElement) {
-        selectedElement.scrollIntoView({
-          block: 'nearest',
-          behavior: 'smooth'
-        })
+        selectedElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
       }
     }
   }, [selectedIndex])
-
-  // Clear search when layer changes
-  useEffect(() => {
-    setQuery('')
-    setIsOpen(false)
-    setSelectedIndex(-1)
-  }, [activeLayer])
 
   return (
     <div className="search-container">
@@ -232,13 +228,20 @@ function Search({
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          onFocus={handleInputFocus}
-          onBlur={handleInputBlur}
-          disabled={transitioning}
+          onFocus={() => {
+            if (query.trim().length >= 2) setIsOpen(true)
+          }}
+          onBlur={() => {
+            setTimeout(() => setIsOpen(false), 150)
+          }}
+          aria-label="Search locations across all layers"
         />
-        <div className="search-icon">🔍</div>
+        <div className="search-icon">
+          <SearchIcon />
+        </div>
         {query && (
           <button
+            type="button"
             className="search-clear"
             onClick={() => {
               setQuery('')
@@ -246,8 +249,9 @@ function Search({
               inputRef.current?.focus()
             }}
             title="Clear search"
+            aria-label="Clear search"
           >
-            ×
+            &times;
           </button>
         )}
       </div>
@@ -256,8 +260,10 @@ function Search({
         <div className="search-results" ref={resultsRef}>
           {searchResults.map((result, index) => (
             <button
+              type="button"
               key={`${result.id}-${result.layer}`}
               className={`search-result ${index === selectedIndex ? 'selected' : ''} ${result.needsLayerSwitch ? 'cross-layer' : ''}`}
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => selectResult(result)}
               onMouseEnter={() => setSelectedIndex(index)}
             >
@@ -272,16 +278,14 @@ function Search({
                 </span>
                 {result.matchField !== 'name' && result[result.matchField] && (
                   <span className="search-result-field">
-                    in {result.matchField}: {highlightMatch(result[result.matchField], query)}
+                    {highlightMatch(result[result.matchField], query)}
                   </span>
                 )}
               </div>
               <div className="search-result-subtitle">
                 {result.subtitle}
                 {result.needsLayerSwitch && (
-                  <span className="search-result-switch-hint">
-                    • Click to switch layer
-                  </span>
+                  <span className="search-result-switch-hint"> · Switch layer</span>
                 )}
               </div>
             </button>
@@ -289,49 +293,13 @@ function Search({
         </div>
       )}
 
-      {isOpen && query.length >= 2 && searchResults.length === 0 && (
+      {isOpen && query.trim().length >= 2 && searchResults.length === 0 && (
         <div className="search-no-results">
-          <div className="search-no-results-text">
-            No results found for "{query}"
-          </div>
-          <div className="search-no-results-hint">
-            Try a different term or switch layers
-          </div>
+          <div className="search-no-results-text">No results for &ldquo;{query}&rdquo;</div>
+          <div className="search-no-results-hint">Try another place, saint, or scripture</div>
         </div>
       )}
     </div>
-  )
-}
-
-function getLayerName(layer) {
-  const names = {
-    jesus: 'journeys of Jesus',
-    marian: 'Marian apparitions',
-    mass: 'Mass origins',
-    spread: 'Christian history'
-  }
-  return names[layer] || 'locations'
-}
-
-function highlightMatch(text, query) {
-  if (!query || !text) return text
-  
-  const searchTerm = query.toLowerCase().trim()
-  const lowerText = text.toLowerCase()
-  const index = lowerText.indexOf(searchTerm)
-  
-  if (index === -1) return text
-  
-  const before = text.slice(0, index)
-  const match = text.slice(index, index + searchTerm.length)
-  const after = text.slice(index + searchTerm.length)
-  
-  return (
-    <>
-      {before}
-      <mark className="search-highlight">{match}</mark>
-      {after}
-    </>
   )
 }
 
